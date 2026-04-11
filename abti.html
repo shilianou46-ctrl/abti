@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ABTI</title>
+<style>
+  :root {
+    --pink: #ff2d78;
+    --purple: #7c3aed;
+    --yellow: #ffd600;
+    --bg: #0d0d0d;
+    --card: #1a1a1a;
+    --text: #f0f0f0;
+    --muted: #888;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+  }
+  .wrapper { max-width: 680px; margin: 0 auto; padding: 40px 20px 80px; }
+  .hero { text-align: center; margin-bottom: 40px; }
+  .hero-badge {
+    display: inline-block;
+    background: var(--pink);
+    color: #fff;
+    font-size: 12px;
+    letter-spacing: 2px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: 80px;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--pink), var(--yellow), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+    line-height: 1;
+  }
+  .hero p { color: var(--muted); font-size: 15px; line-height: 1.8; }
+  .progress-wrap { margin-bottom: 28px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .progress-bar { height: 4px; background: #2a2a2a; border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--pink), var(--purple)); border-radius: 4px; transition: width 0.4s ease; width: 0%; }
+  .question-card { background: var(--card); border: 1px solid #2a2a2a; border-radius: 20px; padding: 24px 20px; margin-bottom: 14px; }
+  .q-num { font-size: 11px; letter-spacing: 2px; color: var(--pink); margin-bottom: 10px; }
+  .q-text { font-size: 16px; line-height: 1.7; margin-bottom: 18px; color: #e8e8e8; }
+  .option { display: flex; align-items: flex-start; gap: 12px; padding: 13px 14px; border-radius: 12px; border: 1.5px solid #2a2a2a; margin-bottom: 10px; cursor: pointer; transition: all 0.2s; }
+  .option.selected { border-color: var(--pink); background: rgba(255,45,120,0.12); }
+  .option-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #444; flex-shrink: 0; margin-top: 2px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .option.selected .option-dot { border-color: var(--pink); background: var(--pink); }
+  .check { display: none; color: white; font-size: 12px; }
+  .option.selected .check { display: block; }
+  .option-text { font-size: 15px; line-height: 1.6; color: #ccc; }
+  .option.selected .option-text { color: #fff; }
+  .submit-btn { display: block; width: 100%; padding: 18px; margin-top: 28px; background: linear-gradient(135deg, var(--pink), var(--purple)); color: white; border: none; border-radius: 16px; font-size: 17px; font-family: inherit; cursor: pointer; transition: all 0.3s; }
+  .submit-btn:disabled { background: #2a2a2a; color: #555; cursor: not-allowed; }
+  #result { display: none; }
+  .result-header { text-align: center; margin-bottom: 36px; }
+  .result-type-label { font-size: 12px; letter-spacing: 3px; color: var(--muted); margin-bottom: 14px; }
+  .result-tag { font-size: 38px; font-weight: 900; background: linear-gradient(135deg, var(--pink), var(--yellow)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 14px; line-height: 1.3; }
+  .result-match { display: inline-block; background: rgba(255,45,120,0.15); border: 1px solid var(--pink); color: var(--pink); padding: 5px 16px; border-radius: 20px; font-size: 14px; margin-bottom: 14px; }
+  .result-note { font-size: 15px; color: var(--muted); font-style: italic; }
+  .result-card { background: var(--card); border: 1px solid #2a2a2a; border-radius: 20px; padding: 22px 20px; margin-bottom: 14px; }
+  .result-card h3 { font-size: 11px; letter-spacing: 2px; color: var(--pink); margin-bottom: 12px; }
+  .result-card p { font-size: 15px; line-height: 1.9; color: #ccc; }
+  .dim-item { display: flex; align-items: center; margin-bottom: 14px; }
+  .dim-name { font-size: 13px; color: #aaa; width: 64px; flex-shrink: 0; }
+  .dim-bar-wrap { flex: 1; margin: 0 12px; height: 6px; background: #2a2a2a; border-radius: 4px; overflow: hidden; }
+  .dim-bar { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--pink), var(--purple)); width: 0%; transition: width 1s ease 0.2s; }
+  .dim-val { font-size: 13px; color: var(--pink); font-weight: 700; width: 28px; text-align: right; }
+  .disclaimer { text-align: center; font-size: 13px; color: #555; margin-top: 28px; line-height: 1.8; }
+  .restart-btn { display: block; width: 100%; padding: 16px; margin-top: 20px; background: transparent; color: var(--text); border: 1.5px solid #333; border-radius: 16px; font-size: 16px; font-family: inherit; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="hero">
+    <div class="hero-badge">纯娱乐 · 零科学依据</div>
+    <h1>ABTI</h1>
+    <p>MBTI过时了，SBTI也老了<br>现在流行纯发疯的<strong>荒诞扯淡类型指标</strong><br>24道题，测出你是哪种抽象生物</p >
+  </div>
+  <div id="quiz-wrap">
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="prog-text">0 / 24</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill"></div></div>
+    </div>
+    <div id="quiz"></div>
+    <button class="submit-btn" id="submitBtn" disabled>全部作答后解锁结果</button>
+  </div>
+  <div id="result">
+    <div class="result-header">
+      <div class="result-type-label">你的荒诞主人格是</div>
+      <div class="result-tag" id="r-tag"></div>
+      <div class="result-match" id="r-match"></div>
+      <div class="result-note" id="r-note"></div>
+    </div>
+    <div class="result-card"><h3>人格解读</h3><p id="r-desc"></p ></div>
+    <div class="result-card"><h3>维度分析</h3><div id="r-dims"></div></div>
+    <div class="result-card"><h3>适合你的生活方式</h3><p id="r-life"></p ></div>
+    <div class="result-card"><h3>你的天敌和同类</h3><p id="r-enemy"></p ></div>
+    <div class="disclaimer">本测试完全原创、零科学依据<br>仅供发疯自嘲，开心就好，千万别当真！</div>
+    <button class="restart-btn" onclick="restartTest()">再测一次</button>
+  </div>
+</div>
+<script>
+var Q = [
+  ["我经常觉得自己像一坨正在发酵的抽象物体。","太对了，我就是那坨","有点像但还没那么臭","不像，我很正常"],
+  ["此题没有题目，请盲选。","选A，脑子空空的","选B，随便","选C，凭什么要选"],
+  ["如果我是一只动物，我希望是正在原地转圈的仓鼠。","是的，我爱转圈","一般般","我才不是仓鼠"],
+  ["我每天醒来第一件事是怀疑自己是否存在。","完全同意","有时会","我醒来就很精神"],
+  ["别人夸我你真可爱，我内心第一反应是：","他肯定在嘲讽我","哈哈谢谢","那当然，我就是很可爱"],
+  ["生活就像一碗没放调料的泡面。","是啊，寡淡无味","也许吧","我加了很多辣椒"],
+  ["我最擅长的技能是：","把自己骂到怀疑人生","假装很努力","假装自己没在假装"],
+  ["我经常在脑子里和自己吵架，而且每次都输。","是的，我老输","偶尔吵","我从不和自己吵"],
+  ["摆烂对我来说是：","人生最高境界","偶尔需要放松一下","我从不摆烂"],
+  ["突然觉得一切都没意义，包括这个测试。","太对了，但我还是在做","有点感觉","胡说，我很有意义"],
+  ["如果我能给自己起一个外号，我最想要：","小丑中的小丑","普通的普通人","人间清醒"],
+  ["我对自己的未来充满：","迷茫和自嘲","说不清楚的期待","强烈的信心"],
+  ["无所谓，对我来说是最高级的回应方式。","是的OJBK","有时会用","我很在乎每件事"],
+  ["睡前我最常做的事是：","在脑海里把今天黑历史回放三遍","刷手机直到睡着","好好复盘一天"],
+  ["有人说你看起来很累，我会：","哦对，我精神已经死了","笑笑说没事","因为我确实很努力"],
+  ["我觉得自己最像：","一根快断的充电线","一台偶尔卡顿的手机","一台刚出厂的新电脑"],
+  ["朋友问我周末干啥，我说：","发呆，再发呆，然后继续发呆","没啥计划，随缘","安排得满满的"],
+  ["如果有人说你太颓了，我会：","嗯对，我以此为荣","有点难受但说得对","我不颓！"],
+  ["我想象中理想的一天是：","什么都不用做，躺着就是胜利","随便，能过就行","充实高效，有所收获"],
+  ["我最近的口头禅是：","算了，无所谓，随便","还好吧","加油！"],
+  ["我觉得努力这个词：","和我没什么关系","是应该的但很累","是我的座右铭"],
+  ["如果我是一种天气，我是：","阴天，下着毛毛雨，出不了太阳","多云，时晴时雨","大晴天"],
+  ["有人表白我，我第一反应是：","他是在搞什么？肯定有目的","有点慌但还好","哇好开心"],
+  ["测完这个测试后，我最想做的事是：","继续发疯，分享给朋友一起沉沦","截图发朋友圈","关掉页面，去做正事"]
+];
+
+var T = {
+  DEAD: {tag:"DEAD · 行走的尸体",match:"精神入土匹配度 96%",note:"恭喜你，灵魂已提前退休",desc:"你是一具行走但已死透的抽象存在。大脑放空，灵魂飘散，只剩一副躯壳在应付世界。不是真的颓，是真的累了。但又摆得如此从容，令人敬佩。",life:"最适合：窝在被窝里刷手机，不开灯，不回消息，偶尔感叹一声唉。点外卖算是今天最大的成就。",enemy:"天敌：充满正能量的早起人类。同类：每天说明天再说已经说了三年的人",dims:[["摆烂力",98],["内耗值",95],["自黑指数",90],["抽象感",97],["社会电量",8]]},
+  JOKE: {tag:"JOKE · 人间小丑",match:"小丑浓度匹配度 97%",note:"今天也辛苦你表演了",desc:"你是人间小丑本丑。用自黑和荒诞取悦自己和别人，表面笑嘻嘻，内心可能在哭，但谁在乎呢？你把发疯修炼成了一种艺术。",life:"最适合：把自己的惨事讲成段子发朋友圈，收获大量哈哈哈，然后自己也跟着哈哈哈，不知道是在笑还是在哭。",enemy:"天敌：看不懂你在开玩笑的人。同类：把丧文化发展成个人品牌的人",dims:[["摆烂力",75],["内耗值",80],["自黑指数",99],["抽象感",85],["社会电量",55]]},
+  GHOST: {tag:"GHOST · 透明人",match:"存在感稀薄匹配度 93%",note:"你在吗？好像在又好像不在",desc:"你是个透明的幽灵。不爱出风头，喜欢在人群里隐身，默默观察这个世界。不是社恐，是真的觉得存在与否无所谓。偶尔发出一个声音，把自己吓一跳。",life:"最适合：坐在角落观察所有人，脑子里编了十七个故事，但一句话都没说出口。回家感叹今天社交好累。",enemy:"天敌：强行拉你进话题中心的外向者。同类：聚会结束后悄悄溜走没人发现的人",dims:[["摆烂力",60],["内耗值",70],["自黑指数",65],["抽象感",88],["社会电量",20]]},
+  IMSB: {tag:"IMSB · 自我攻击机",match:"自我内耗匹配度 94%",note:"你确定你还好吗（不好）",desc:"你最喜欢攻击的目标就是自己。脑子里24小时循环播放diss自己的BGM，越骂越起劲，越骂越舒服，甚至有点上头。但骂完了该干啥还是干啥。",life:"最适合：躺在床上回想三年前说错的一句话，然后捂脸痛苦翻滚，再起来若无其事喝水。",enemy:"天敌：自信到发光的人。同类：睡前必须把今日黑历史全部回放一遍的人",dims:[["摆烂力",55],["内耗值",99],["自黑指数",95],["抽象感",72],["社会电量",40]]},
+  BEAST: {tag:"BEAST · 表面正常人",match:"伪装成功率 91%",note:"没人知道你其实也很抽象",desc:"你表面上看起来完全正常，但内心其实一团糟。社交场合游刃有余，但回到家立刻原形毕露。你是最会伪装的抽象生物，鼓掌。",life:"最适合：在外人面前表现得从容稳重，回家之后立刻瘫倒，把所有没说出口的废话对着天花板说一遍。",enemy:"天敌：能一眼看穿你的人。同类：群里最活跃、私下最沉默的人",dims:[["摆烂力",50],["内耗值",78],["自黑指数",60],["抽象感",82],["社会电量",65]]}
+};
+
+var ans = new Array(Q.length).fill(null);
+
+function render() {
+  var h = '';
+  for (var i = 0; i < Q.length; i++) {
+    h += '<div class="question-card"><div class="q-num">第 ' + (i<9?'0':'') + (i+1) + ' 题</div><div class="q-text">' + Q[i][0] + '</div>';
+    for (var j = 1; j <= 3; j++) {
+      var s = ans[i] === j ? ' selected' : '';
+      h += '<div class="option' + s + '" onclick="pick(' + i + ',' + j + ',this)"><div class="option-dot"><span class="check">&#10003;</span></div><div class="option-text">' + Q[i][j] + '</div></div>';
+    }
+    h += '</div>';
+  }
+  document.getElementById('quiz').innerHTML = h;
+  upd();
+}
+
+function pick(i, v, el) {
+  ans[i] = v;
+  var cards = el.parentNode.querySelectorAll('.option');
+  for (var k = 0; k < cards.length; k++) cards[k].classList.remove('selected');
+  el.classList.add('selected');
+  upd();
+}
+
+function upd() {
+  var done = 0;
+  for (var i = 0; i < ans.length; i++) if (ans[i] !== null) done++;
+  var pct = Math.round(done / Q.length * 100);
+  document.getElementById('prog-text').textContent = done + ' / ' + Q.length;
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-fill').style.width = pct + '%';
+  var btn = document.getElementById('submitBtn');
+  btn.disabled = done < Q.length;
+  if (done === Q.length) btn.textContent = '揭晓我的抽象人格！';
+}
+
+document.getElementById('submitBtn').onclick = function() {
+  var a=0,b=0,c=0;
+  for (var i=0;i<ans.length;i++) { if(ans[i]===1)a++; else if(ans[i]===2)b++; else c++; }
+  var key = a>=14?'DEAD':a>=10?'IMSB':b>=10?'GHOST':c>=14?'BEAST':'JOKE';
+  var t = T[key];
+  document.getElementById('r-tag').textContent = t.tag;
+  document.getElementById('r-match').textContent = t.match;
+  document.getElementById('r-note').textContent = t.note;
+  document.getElementById('r-desc').textContent = t.desc;
+  document.getElementById('r-life').textContent = t.life;
+  document.getElementById('r-enemy').textContent = t.enemy;
+  var dh = '';
+  for (var d=0;d<t.dims.length;d++) {
+    dh += '<div class="dim-item"><div class="dim-name">'+t.dims[d][0]+'</div><div class="dim-bar-wrap"><div class="dim-bar" id="db'+d+'"></div></div><div class="dim-val">'+t.dims[d][1]+'</div></div>';
+  }
+  document.getElementById('r-dims').innerHTML = dh;
+  document.getElementById('quiz-wrap').style.display = 'none';
+  document.getElementById('result').style.display = 'block';
+  window.scrollTo(0,0);
+  setTimeout(function(){
+    for(var d=0;d<t.dims.length;d++){
+      var b=document.getElementById('db'+d);
+      if(b) b.style.width=t.dims[d][1]+'%';
+    }
+  },200);
+};
+
+function restartTest() {
+  ans = new Array(Q.length).fill(null);
+  document.getElementById('quiz-wrap').style.display = 'block';
+  document.getElementById('result').style.display = 'none';
+  render();
+  window.scrollTo(0,0);
+}
+
+render();
+</script>
+</body>
+</html>
