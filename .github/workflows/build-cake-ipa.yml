@@ -12,6 +12,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install XcodeGen
         run: brew install xcodegen
+      - name: Decode app icon
+        run: base64 -D -i cake-fullscreen-ios/icon-1024.png.b64 -o cake-fullscreen-ios/CakeFullscreen/Assets.xcassets/AppIcon.appiconset/icon-1024.png
       - name: Generate Xcode project
         working-directory: cake-fullscreen-ios
         run: xcodegen generate
