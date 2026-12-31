@@ -20,8 +20,6 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
         config.websiteDataStore = .default()
         if #available(iOS 15.4, *) { config.preferences.isElementFullscreenEnabled = false }
 
-        let hideScript = WKUserScript(source: "(function(){var st=document.createElement('style');st.id='cake-nav-style';st.textContent='header,nav{display:none!important}';document.head.appendChild(st);})();", injectionTime: .atDocumentEnd, forMainFrameOnly: true)
-        config.userContentController.addUserScript(hideScript)
         webView = WKWebView(frame: view.bounds, configuration: config)
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         webView.navigationDelegate = self
@@ -49,15 +47,21 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
 
     @objc private func toggleNav() {
         navVisible.toggle()
-        let js = navVisible
-            ? "var st=document.getElementById('cake-nav-style'); if(st) st.remove();"
-            : "(function(){var st=document.createElement('style');st.id='cake-nav-style';st.textContent='header,nav{display:none!important}';document.head.appendChild(st);})();"
-        webView.evaluateJavaScript(js, completionHandler: nil)
+        UIView.animate(withDuration: 0.25) { self.layoutWebView() }
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        webView.frame = view.bounds
+        layoutWebView()
+    }
+
+    private func layoutWebView() {
+        let bar: CGFloat = 56
+        if navVisible {
+            webView.frame = view.bounds
+        } else {
+            webView.frame = CGRect(x: 0, y: -bar, width: view.bounds.width, height: view.bounds.height + bar)
+        }
     }
 
     @objc private func debugDump() {
