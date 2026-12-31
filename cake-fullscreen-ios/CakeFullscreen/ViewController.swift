@@ -44,18 +44,32 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
         view.addSubview(btn)
         let ver = UILabel()
         ver.tag = 100
-        ver.text = "v2.1"
+        ver.text = "v2.2"
         ver.textColor = .white
         ver.font = .systemFont(ofSize: 11)
         ver.backgroundColor = UIColor.black.withAlphaComponent(0.35)
         view.addSubview(ver)
 
+        let spinner = UIActivityIndicatorView(style: .large)
+        spinner.tag = 101
+        spinner.color = .gray
+        spinner.startAnimating()
+        view.addSubview(spinner)
+        let status = UILabel()
+        status.tag = 102
+        status.text = "加载中…"
+        status.textColor = .gray
+        status.font = .systemFont(ofSize: 14)
+        status.textAlignment = .center
+        view.addSubview(status)
         webView.load(URLRequest(url: startURL))
     }
 
     @objc private func toggleNav() {
         navVisible.toggle()
         UIView.animate(withDuration: 0.25) { self.layoutWebView() }
+        (view.viewWithTag(102) as? UILabel)?.text = navVisible ? "导航显示" : "导航隐藏"
+        if webView.title == nil || webView.title!.isEmpty { webView.reload() }
     }
 
     override func viewDidLayoutSubviews() {
@@ -66,6 +80,9 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
             let inset = view.safeAreaInsets
             btn.frame = CGRect(x: view.bounds.width - inset.right - 48, y: inset.top + 12, width: 36, height: 36)
             if let ver = view.viewWithTag(100) { ver.frame = CGRect(x: btn.frame.minX - 34, y: btn.frame.minY + 10, width: 32, height: 16) }
+        }
+        if let sp = view.viewWithTag(101) { sp.center = CGPoint(x: view.bounds.width/2, y: view.bounds.height/2 - 20) }
+        if let st = view.viewWithTag(102) { st.frame = CGRect(x: 0, y: view.bounds.height/2 + 10, width: view.bounds.width, height: 24) }
         }
     }
 
@@ -90,8 +107,12 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
         }
     }
 
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        view.viewWithTag(101)?.isHidden = true
+        (view.viewWithTag(102) as? UILabel)?.text = ""
+    }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        print("didFailProvisional", error.localizedDescription)
+        (view.viewWithTag(102) as? UILabel)?.text = "加载失败，点右上角按钮重试：" + error.localizedDescription
     }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
         print("didFail", error.localizedDescription)
