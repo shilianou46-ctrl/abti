@@ -3,6 +3,7 @@ import WebKit
 
 class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
     private var webView: WKWebView!
+    private var navVisible = false
     private let startURL = URL(string: "https://patch.gg/play/jakey/eat-the-earth")!
 
     override var prefersStatusBarHidden: Bool { true }
@@ -19,6 +20,8 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
         config.websiteDataStore = .default()
         if #available(iOS 15.4, *) { config.preferences.isElementFullscreenEnabled = false }
 
+        let hideScript = WKUserScript(source: "(function(){var st=document.createElement('style');st.id='cake-nav-style';st.textContent='header,nav{display:none!important}';document.head.appendChild(st);})();", injectionTime: .atDocumentEnd, forMainFrameOnly: true)
+        config.userContentController.addUserScript(hideScript)
         webView = WKWebView(frame: view.bounds, configuration: config)
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         webView.navigationDelegate = self
@@ -31,7 +34,25 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
         tap.numberOfTouchesRequired = 3
         webView.addGestureRecognizer(tap)
 
+        let btn = UIButton(type: .system)
+        btn.setTitle("☰", for: .normal)
+        btn.setTitleColor(.white, for: .normal)
+        btn.backgroundColor = UIColor.black.withAlphaComponent(0.35)
+        btn.layer.cornerRadius = 18
+        btn.frame = CGRect(x: 12, y: 12, width: 36, height: 36)
+        btn.autoresizingMask = [.flexibleRightMargin, .flexibleBottomMargin]
+        btn.addTarget(self, action: #selector(toggleNav), for: .touchUpInside)
+        view.addSubview(btn)
+
         webView.load(URLRequest(url: startURL))
+    }
+
+    @objc private func toggleNav() {
+        navVisible.toggle()
+        let js = navVisible
+            ? "var st=document.getElementById('cake-nav-style'); if(st) st.remove();"
+            : "(function(){var st=document.createElement('style');st.id='cake-nav-style';st.textContent='header,nav{display:none!important}';document.head.appendChild(st);})();"
+        webView.evaluateJavaScript(js, completionHandler: nil)
     }
 
     override func viewDidLayoutSubviews() {
