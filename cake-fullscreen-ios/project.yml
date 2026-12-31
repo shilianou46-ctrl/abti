@@ -22,3 +22,4 @@ targets:
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"
         GENERATE_INFOPLIST_FILE: "NO"
+        INFOPLIST_FILE: CakeFullscreen/Info.plist
