@@ -44,7 +44,7 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
         view.addSubview(btn)
         let ver = UILabel()
         ver.tag = 100
-        ver.text = "v2.3"
+        ver.text = "v2.4"
         ver.textColor = .white
         ver.font = .systemFont(ofSize: 11)
         ver.backgroundColor = UIColor.black.withAlphaComponent(0.35)
@@ -132,7 +132,8 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
         (view.viewWithTag(102) as? UILabel)?.text = ""
     }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        (view.viewWithTag(102) as? UILabel)?.text = "加载失败，点右上角按钮重试：" + error.localizedDescription
+        if (error as NSError).code == -999 { return }
+        (view.viewWithTag(102) as? UILabel)?.text = "加载失败，点刷新重试：" + error.localizedDescription
     }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
         print("didFail", error.localizedDescription)
