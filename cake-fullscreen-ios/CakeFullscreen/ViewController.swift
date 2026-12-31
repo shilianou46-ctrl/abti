@@ -19,13 +19,14 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
         config.websiteDataStore = .default()
-        if #available(iOS 15.4, *) { config.preferences.isElementFullscreenEnabled = false }
+        if #available(iOS 15.4, *) { config.preferences.isElementFullscreenEnabled = true }
 
         webView = WKWebView(frame: view.bounds, configuration: config)
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.scrollView.contentInsetAdjustmentBehavior = .never
+        webView.customUserAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
         if #available(iOS 16.4, *) { webView.isInspectable = true }
         view.addSubview(webView)
 
@@ -44,7 +45,7 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
         view.addSubview(btn)
         let ver = UILabel()
         ver.tag = 100
-        ver.text = "v2.4"
+        ver.text = "v2.5"
         ver.textColor = .white
         ver.font = .systemFont(ofSize: 11)
         ver.backgroundColor = UIColor.black.withAlphaComponent(0.35)
