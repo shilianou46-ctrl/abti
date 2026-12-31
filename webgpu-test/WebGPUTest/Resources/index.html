@@ -14,10 +14,7 @@ try{
   log('adapter: '+(adapter?'OK':'NULL'));
   const device=await adapter.requestDevice();
   log('device: OK');
-  const THREE=await import('./three.module.js');
-  log('three: '+THREE.REVISION);
-  const {WebGPURenderer}=await import('./three.webgpu.js').catch(()=>({}));
-  log('WebGPURenderer module: '+(WebGPURenderer?'OK':'missing, raw WebGPU only'));
+  try{const THREE=await import('./three.module.js');log('three: '+THREE.REVISION);}catch(e){log('three import failed (non-fatal): '+e.message);}
   const canvas=document.createElement('canvas');
   canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;
   canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';
