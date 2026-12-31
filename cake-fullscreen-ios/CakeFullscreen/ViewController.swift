@@ -44,11 +44,23 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
         view.addSubview(btn)
         let ver = UILabel()
         ver.tag = 100
-        ver.text = "v2.2"
+        ver.text = "v2.3"
         ver.textColor = .white
         ver.font = .systemFont(ofSize: 11)
         ver.backgroundColor = UIColor.black.withAlphaComponent(0.35)
         view.addSubview(ver)
+        let tools: [(Int, String, Selector)] = [(103, "←", #selector(goBack)), (104, "⌂", #selector(goHome)), (105, "↻", #selector(reloadPage))]
+        for (tag, title, action) in tools {
+            let b = UIButton(type: .system)
+            b.tag = tag
+            b.setTitle(title, for: .normal)
+            b.setTitleColor(.white, for: .normal)
+            b.titleLabel?.font = .systemFont(ofSize: 16, weight: .bold)
+            b.backgroundColor = UIColor.black.withAlphaComponent(0.35)
+            b.layer.cornerRadius = 18
+            b.addTarget(self, action: action, for: .touchUpInside)
+            view.addSubview(b)
+        }
 
         let spinner = UIActivityIndicatorView(style: .large)
         spinner.tag = 101
@@ -65,6 +77,10 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
         webView.load(URLRequest(url: startURL))
     }
 
+    @objc private func goBack() { if webView.canGoBack { webView.goBack() } }
+    @objc private func goHome() { webView.load(URLRequest(url: URL(string: "https://patch.gg/")!)) }
+    @objc private func reloadPage() { webView.reload() }
+
     @objc private func toggleNav() {
         navVisible.toggle()
         UIView.animate(withDuration: 0.25) { self.layoutWebView() }
@@ -80,6 +96,11 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
             let inset = view.safeAreaInsets
             btn.frame = CGRect(x: view.bounds.width - inset.right - 48, y: inset.top + 12, width: 36, height: 36)
             if let ver = view.viewWithTag(100) { ver.frame = CGRect(x: btn.frame.minX - 34, y: btn.frame.minY + 10, width: 32, height: 16) }
+        }
+        if let btn = view.viewWithTag(99) {
+            for (i, tag) in [103, 104, 105].enumerated() {
+                view.viewWithTag(tag)?.frame = CGRect(x: btn.frame.minX, y: btn.frame.maxY + 8 + CGFloat(i) * 44, width: 36, height: 36)
+            }
         }
         if let sp = view.viewWithTag(101) { sp.center = CGPoint(x: view.bounds.width/2, y: view.bounds.height/2 - 20) }
         if let st = view.viewWithTag(102) { st.frame = CGRect(x: 0, y: view.bounds.height/2 + 10, width: view.bounds.width, height: 24) }
