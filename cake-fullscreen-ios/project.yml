@@ -1,0 +1,24 @@
+name: CakeFullscreen
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  CakeFullscreen:
+    type: application
+    platform: iOS
+    sources:
+      - path: CakeFullscreen
+        excludes:
+          - Info.plist
+    info:
+      path: CakeFullscreen/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.cakefullscreen
+        PRODUCT_NAME: CakeFullscreen
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        GENERATE_INFOPLIST_FILE: "NO"
