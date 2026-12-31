@@ -19,10 +19,11 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
         meta.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover';
         var style = document.getElementById('cake-fit-style');
         if (!style) { style = document.createElement('style'); style.id = 'cake-fit-style'; document.head.appendChild(style); }
-        style.textContent = 'html,body{margin:0!important;padding:0!important;width:100vw!important;height:100vh!important;overflow:hidden!important;background:#000!important;}' +
-          'canvas,iframe,video{width:100vw!important;height:100vh!important;max-width:100vw!important;max-height:100vh!important;object-fit:fill!important;}';
+        style.textContent = 'html,body{margin:0!important;padding:0!important;width:100vw!important;height:100dvh!important;overflow:hidden!important;background:#000!important;}' +
+          'header,nav{display:none!important;}' +
+          'canvas,iframe,video{width:100vw!important;height:100dvh!important;max-width:100vw!important;max-height:100dvh!important;object-fit:contain!important;background:#000!important;}';
         document.querySelectorAll('canvas,iframe').forEach(function(el) {
-          el.style.width = '100vw'; el.style.height = '100vh';
+          el.style.width = '100vw'; el.style.height = '100dvh';
         });
         window.dispatchEvent(new Event('resize'));
       }
