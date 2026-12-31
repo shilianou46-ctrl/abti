@@ -1,0 +1,16 @@
+name: WebGPUTest
+options:
+  bundleIdPrefix: com.example
+targets:
+  WebGPUTest:
+    type: application
+    platform: iOS
+    sources:
+      - WebGPUTest
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.webgputest
+        INFOPLIST_FILE: WebGPUTest/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"

@@ -1,0 +1,40 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>html,body{margin:0;height:100%;background:#111;color:#fff;font-family:-apple-system}canvas{display:block}#log{position:fixed;left:8px;top:8px;font-size:13px;white-space:pre-wrap;text-shadow:0 1px 2px #000}</style>
+<div id="log">starting…</div>
+<script type="module">
+const logEl=document.getElementById('log');const lines=[];
+function log(s){lines.push(s);logEl.textContent=lines.join('\n');}
+log('secureContext: '+window.isSecureContext);
+log('navigator.gpu: '+!!navigator.gpu);
+let saves=+(localStorage.getItem('test-saves')||0)+1;
+localStorage.setItem('test-saves',saves);
+log('localStorage saves: '+saves);
+try{
+  const adapter=await navigator.gpu.requestAdapter();
+  log('adapter: '+(adapter?'OK':'NULL'));
+  const device=await adapter.requestDevice();
+  log('device: OK');
+  const THREE=await import('./three.module.js');
+  log('three: '+THREE.REVISION);
+  const {WebGPURenderer}=await import('./three.webgpu.js').catch(()=>({}));
+  log('WebGPURenderer module: '+(WebGPURenderer?'OK':'missing, raw WebGPU only'));
+  const canvas=document.createElement('canvas');
+  canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;
+  canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';
+  document.body.appendChild(canvas);
+  const ctx=canvas.getContext('webgpu');
+  const format=navigator.gpu.getPreferredCanvasFormat();
+  ctx.configure({device,format,alphaMode:'opaque'});
+  let frames=0;const t0=performance.now();
+  function frame(t){
+    const enc=device.createCommandEncoder();
+    const pass=enc.beginRenderPass({colorAttachments:[{view:ctx.getCurrentTexture().createView(),loadOp:'clear',clearValue:{r:0.2+0.15*Math.sin(t/500),g:0.4,b:0.8,a:1},storeOp:'store'}]});
+    pass.end();device.queue.submit([enc.finish()]);
+    frames++;
+    if(frames%60===0)log('frames '+frames+' fps '+Math.round(frames/((performance.now()-t0)/1000)));
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  log('render loop started');
+}catch(e){log('ERROR: '+e.message);}
+</script>
