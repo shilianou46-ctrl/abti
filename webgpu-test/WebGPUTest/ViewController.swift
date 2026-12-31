@@ -5,7 +5,7 @@ class LocalSchemeHandler: NSObject, WKURLSchemeHandler {
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
         guard let url = task.request.url else { return }
         let name = url.lastPathComponent.isEmpty ? "index.html" : url.lastPathComponent
-        guard let path = Bundle.main.path(forResource: name, ofType: nil, inDirectory: "Resources"),
+        guard let path = Bundle.main.path(forResource: name, ofType: nil),
               let data = try? Data(contentsOf: URL(fileURLWithPath: path)) else {
             task.didFailWithError(NSError(domain: "local", code: 404)); return
         }
