@@ -83,7 +83,6 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
         }
         if let sp = view.viewWithTag(101) { sp.center = CGPoint(x: view.bounds.width/2, y: view.bounds.height/2 - 20) }
         if let st = view.viewWithTag(102) { st.frame = CGRect(x: 0, y: view.bounds.height/2 + 10, width: view.bounds.width, height: 24) }
-        }
     }
 
     private func layoutWebView() {
