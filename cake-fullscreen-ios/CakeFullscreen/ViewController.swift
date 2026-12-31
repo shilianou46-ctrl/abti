@@ -37,8 +37,8 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
         btn.setTitleColor(.white, for: .normal)
         btn.backgroundColor = UIColor.black.withAlphaComponent(0.35)
         btn.layer.cornerRadius = 18
+        btn.tag = 99
         btn.frame = CGRect(x: 12, y: 12, width: 36, height: 36)
-        btn.autoresizingMask = [.flexibleRightMargin, .flexibleBottomMargin]
         btn.addTarget(self, action: #selector(toggleNav), for: .touchUpInside)
         view.addSubview(btn)
 
@@ -53,6 +53,11 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         layoutWebView()
+        // 避开灵动岛：按钮放在安全区内右上角
+        if let btn = view.viewWithTag(99) {
+            let inset = view.safeAreaInsets
+            btn.frame = CGRect(x: view.bounds.width - inset.right - 48, y: inset.top + 12, width: 36, height: 36)
+        }
     }
 
     private func layoutWebView() {
