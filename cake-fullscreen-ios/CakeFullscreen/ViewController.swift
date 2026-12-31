@@ -3,7 +3,8 @@ import WebKit
 
 class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
     private var webView: WKWebView!
-    private var navVisible = false
+    private var navVisible = true
+    private var reloadCount = 0
     private let startURL = URL(string: "https://patch.gg/play/jakey/eat-the-earth")!
 
     override var prefersStatusBarHidden: Bool { true }
@@ -41,6 +42,13 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
         btn.frame = CGRect(x: 12, y: 12, width: 36, height: 36)
         btn.addTarget(self, action: #selector(toggleNav), for: .touchUpInside)
         view.addSubview(btn)
+        let ver = UILabel()
+        ver.tag = 100
+        ver.text = "v2.1"
+        ver.textColor = .white
+        ver.font = .systemFont(ofSize: 11)
+        ver.backgroundColor = UIColor.black.withAlphaComponent(0.35)
+        view.addSubview(ver)
 
         webView.load(URLRequest(url: startURL))
     }
@@ -57,6 +65,7 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
         if let btn = view.viewWithTag(99) {
             let inset = view.safeAreaInsets
             btn.frame = CGRect(x: view.bounds.width - inset.right - 48, y: inset.top + 12, width: 36, height: 36)
+            if let ver = view.viewWithTag(100) { ver.frame = CGRect(x: btn.frame.minX - 34, y: btn.frame.minY + 10, width: 32, height: 16) }
         }
     }
 
@@ -71,9 +80,7 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
 
     @objc private func debugDump() {
         let native = "screen \(UIScreen.main.bounds) native \(UIScreen.main.nativeBounds) window \(view.window?.bounds ?? .zero) root \(view.bounds) safe \(view.safeAreaLayoutGuide.layoutFrame) webview \(webView.bounds)"
-        let js = """
-        (function(){var els=Array.from(document.querySelectorAll('canvas,iframe'));var info=els.map(function(e){var r=e.getBoundingClientRect();return e.tagName+' '+Math.round(r.width)+'x'+Math.round(r.height)+' @'+Math.round(r.left)+','+Math.round(r.top)}).join(' | ');return 'inner '+window.innerWidth+'x'+window.innerHeight+' dpr '+window.devicePixelRatio+' els '+info;})()
-        """
+        let js = "(function(){var c=document.createElement('canvas');var gl2=!!c.getContext('webgl2');return 'url '+location.href+' title '+document.title+' ready '+document.readyState+' gpu '+(!!navigator.gpu)+' webgl2 '+gl2+' inner '+window.innerWidth+'x'+window.innerHeight+' dpr '+window.devicePixelRatio+' canvas '+document.querySelectorAll('canvas').length+' iframe '+document.querySelectorAll('iframe').length+' text '+(document.body?document.body.innerText.slice(0,200):'');})()"
         webView.evaluateJavaScript(js) { result, _ in
             let text = native + "\n" + ((result as? String) ?? "no js result")
             UIPasteboard.general.string = text
@@ -81,6 +88,16 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
             alert.addAction(UIAlertAction(title: "好", style: .default))
             self.present(alert, animated: true)
         }
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        print("didFailProvisional", error.localizedDescription)
+    }
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        print("didFail", error.localizedDescription)
+    }
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        if reloadCount < 2 { reloadCount += 1; webView.reload() }
     }
 
     func webView(_ webView: WKWebView,
